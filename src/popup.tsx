@@ -26,6 +26,7 @@ import "./popup.css"
 import { COPY_FEEDBACK_TIMEOUT_MS, STORAGE_KEYS } from "./constants"
 import ConfirmModal from "./components/modal/ConfirmModal"
 import AlertModal from "./components/modal/AlertModal"
+import { getDefaultLanguage } from "./utils/language"
 import StatBox from "./components/popup/StatBox"
 import SearchResultItem from "./components/popup/SearchResultItem"
 import { BookmarkIcon, StarIcon, DocumentIcon, FolderIcon, MailIcon, HeartIcon } from "./components/Icons"
@@ -38,7 +39,7 @@ import type { LocalStorageData, SyncStorageData } from "./types/storage"
 
 function IndexPopup() {
   const { t, i18n } = useTranslation()
-  const [currentLang, setCurrentLang] = useState<string>("tr")
+  const [currentLang, setCurrentLang] = useState<string>(getDefaultLanguage)
   const [prompts, setPrompts] = useState<SavedPrompt[]>([])
   const [favorites, setFavorites] = useState<FavoriteAnswer[]>([])
   const [notes, setNotes] = useState<Note[]>([])
@@ -82,11 +83,7 @@ function IndexPopup() {
             }
 
             // Language handling
-            let savedLang = syncResult.gbr_settings_language
-            if (!savedLang) {
-              const sysLang = typeof chrome !== "undefined" && chrome.i18n ? chrome.i18n.getUILanguage() : navigator.language
-              savedLang = sysLang.startsWith("tr") ? "tr" : "en"
-            }
+            const savedLang = syncResult.gbr_settings_language || getDefaultLanguage()
             setCurrentLang(savedLang)
             i18n.changeLanguage(savedLang)
           }

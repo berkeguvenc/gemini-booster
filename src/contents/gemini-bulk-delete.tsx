@@ -276,7 +276,8 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
     setMode("deleting")
     setShowConfirm(false)
 
-    let resultMessage = ""
+    const total = selectedHrefs.size
+    let deletedCount = 0
 
     try {
       // CRITICAL FIX: Yield to the event loop so React can process the mode="deleting" state change.
@@ -389,6 +390,12 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
             await wait(DELETE_WAIT_MS.POLL_INTERVAL)
             disappearWait += DELETE_WAIT_MS.POLL_INTERVAL
           }
+
+          if (document.querySelector(`a[href="${href}"]`)) {
+            console.warn(`Chat is still listed after deleting: ${href}`)
+          } else {
+            deletedCount++
+          }
           
           await wait(DELETE_WAIT_MS.POST_DELETE)
         } else {
@@ -397,14 +404,18 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
           await wait(DELETE_WAIT_MS.RETRY_CLICK_WAIT)
         }
       }
-      resultMessage = t("chatsDeletedSuccess")
     } catch (err) {
       console.error("Error during bulk delete operation:", err)
-      resultMessage = t("deleteError")
     } finally {
       setMode("idle")
       setSelectedHrefs(new Set())
-      setAlertMessage(resultMessage)
+      setAlertMessage(
+        deletedCount === total
+          ? t("chatsDeletedSuccess")
+          : deletedCount > 0
+            ? t("chatsDeletedPartial", { deleted: deletedCount, total })
+            : t("chatsDeletedNone")
+      )
     }
   }
 
