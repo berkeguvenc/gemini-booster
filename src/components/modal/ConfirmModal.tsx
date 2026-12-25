@@ -20,7 +20,7 @@
 // components/ConfirmModal.tsx
 import React from "react"
 
-import { useEscape } from "../../hooks/useEscape"
+import { useDismiss } from "../../hooks/useDismiss"
 
 interface ConfirmModalProps {
   title: string
@@ -42,7 +42,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   variant = "danger"
 }) => {
   // Without a cancel button there is only something to acknowledge
-  useEscape(true, onCancel ?? onConfirm)
+  useDismiss(true, onCancel ?? onConfirm)
 
   return (
     <>

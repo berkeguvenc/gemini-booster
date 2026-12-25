@@ -482,24 +482,27 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
   return (
     <div className={containerClass}>
       <div className="gbr-bulk-delete-actions">
-        <button
-          onClick={handleCancelSelect}
-          disabled={mode === "deleting"}
-          className="bulk-delete-btn cancel"
-          {...tooltipProps(t("cancel"))}>
-          <span className="google-symbols gbr-bulk-delete-icon">
-            close
-          </span>
-        </button>
-        <button
-          onClick={handleAddToFolderClick}
-          disabled={mode === "deleting" || selectedHrefs.size === 0}
-          className={`bulk-delete-btn ${mode === "deleting" ? "deleting" : ""}`}
-          {...tooltipProps(t("addToFolder"))}>
-          <span className="google-symbols gbr-bulk-delete-icon">
-            folder
-          </span>
-        </button>
+        {mode === "selecting" && (
+          <>
+            <button
+              onClick={handleCancelSelect}
+              className="bulk-delete-btn cancel"
+              {...tooltipProps(t("cancel"))}>
+              <span className="google-symbols gbr-bulk-delete-icon">
+                close
+              </span>
+            </button>
+            <button
+              onClick={handleAddToFolderClick}
+              disabled={selectedHrefs.size === 0}
+              className="bulk-delete-btn"
+              {...tooltipProps(t("addToFolder"))}>
+              <span className="google-symbols gbr-bulk-delete-icon">
+                folder
+              </span>
+            </button>
+          </>
+        )}
         <button
           onClick={handleDeleteClick}
           disabled={mode === "deleting" || selectedHrefs.size === 0}

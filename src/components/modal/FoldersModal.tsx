@@ -20,7 +20,7 @@
 import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { useEscape } from "../../hooks/useEscape"
+import { useDismiss } from "../../hooks/useDismiss"
 import type { ChatFolder } from "../../types/folder"
 import { tooltipProps } from "../../utils/tooltip"
 import EmptyState from "./components/EmptyState"
@@ -68,7 +68,7 @@ const FoldersModal: React.FC<FoldersModalProps> = ({
   const { t } = useTranslation()
   const [folderToDeleteId, setFolderToDeleteId] = useState<string | null>(null)
 
-  useEscape(mode === "select", () => onClose?.())
+  useDismiss(mode === "select", () => onClose?.())
 
   const foldersToList = mode === "select" ? folders : (filteredFolders || folders)
 

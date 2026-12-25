@@ -30,7 +30,7 @@ import { initLanguageSync } from "../utils/language"
 import { injectTheme } from "../utils/theme"
 import { getFolders, saveFolders } from "../utils/storage"
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard"
-import { useEscape } from "../hooks/useEscape"
+import { useDismiss } from "../hooks/useDismiss"
 
 import type { FavoriteAnswer } from "../types/favorite"
 import type { ChatFolder } from "../types/folder"
@@ -82,7 +82,7 @@ const GeminiModal = () => {
   const [searchQuery, setSearchQuery] = useState("")
   const [copiedIds, copyToClipboard] = useCopyToClipboard()
 
-  useEscape(activeModal !== null, () => setActiveModal(null))
+  useDismiss(activeModal !== null, () => setActiveModal(null))
 
   // Reset search when the active modal changes
   useEffect(() => {
