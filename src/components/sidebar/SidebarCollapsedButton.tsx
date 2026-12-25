@@ -18,7 +18,9 @@
  */
 
 // components/SidebarCollapsedButton.tsx
-import React, { useState } from "react"
+import React from "react"
+
+import { tooltipProps } from "../../utils/tooltip"
 
 interface SidebarCollapsedButtonProps {
   icon: string
@@ -31,14 +33,6 @@ const SidebarCollapsedButton: React.FC<SidebarCollapsedButtonProps> = ({
   label,
   onClick
 }) => {
-  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
-
-  // The tooltip is position: fixed, so the sidebar's overflow can't clip it
-  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    setTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 8 })
-  }
-
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
     e.stopPropagation()
@@ -46,28 +40,12 @@ const SidebarCollapsedButton: React.FC<SidebarCollapsedButtonProps> = ({
   }
 
   return (
-    <div className="side-nav-collapsed-btn-wrapper" onMouseEnter={handleMouseEnter}>
-      <button
-        onClick={handleClick}
-        className="side-nav-collapsed-btn"
-        aria-label={label}
-      >
-        <span className="google-symbols side-nav-icon icon-gray">{icon}</span>
-      </button>
-
-      <div className="gbr-collapsed-tooltip" style={tooltipPos}>
-        <div>
-          <div
-            className="mdc-tooltip mat-mdc-tooltip"
-            style={{ transformOrigin: "left center" }}
-          >
-            <div className="mat-mdc-tooltip-surface">
-              {label}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <button
+      onClick={handleClick}
+      className="side-nav-collapsed-btn"
+      {...tooltipProps(label, "right")}>
+      <span className="google-symbols side-nav-icon" aria-hidden="true">{icon}</span>
+    </button>
   )
 }
 

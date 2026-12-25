@@ -20,6 +20,8 @@
 // components/ConfirmModal.tsx
 import React from "react"
 
+import { useEscape } from "../../hooks/useEscape"
+
 interface ConfirmModalProps {
   title: string
   description: React.ReactNode
@@ -39,127 +41,82 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelText,
   variant = "danger"
 }) => {
+  // Without a cancel button there is only something to acknowledge
+  useEscape(true, onCancel ?? onConfirm)
+
   return (
     <>
       <style>{`
         .gbr-modal-overlay {
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
-          background-color: var(--shadow-primary, rgba(0, 0, 0, 0.6));
-          backdrop-filter: blur(2px);
+          inset: 0;
+          background-color: var(--gbr-shadow-primary, rgba(0, 0, 0, 0.6));
           z-index: 9999999;
           display: flex;
           justify-content: center;
           align-items: center;
+          padding: 16px;
           box-sizing: border-box;
         }
 
         .gbr-confirm-modal {
-          background-color: var(--bg-secondary, #1e1f20);
-          color: var(--color-primary, #e3e3e3);
+          background-color: var(--gbr-bg-secondary, #1f1f1f);
+          color: var(--gbr-color-primary, #e6e6e6);
           padding: 24px;
-          border-radius: 28px;
+          border-radius: 32px;
           max-width: 448px;
-          width: 90%;
-          box-shadow: 0 24px 38px 3px rgba(0, 0, 0, .14), 0 9px 46px 8px rgba(0, 0, 0, .12), 0 11px 15px -7px rgba(0, 0, 0, .2);
-          font-family: "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif !important;
+          max-height: 100%;
+          overflow-y: auto;
+          width: 100%;
+          box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.28);
+          font-family: "Google Sans Flex", "Google Sans", "Helvetica Neue", Roboto, Arial, sans-serif;
           box-sizing: border-box;
-        }
-
-        @media (max-width: 360px) {
-          .gbr-confirm-modal {
-            max-width: 280px;
-            padding: 20px;
-            border-radius: 20px;
-          }
         }
 
         .gbr-confirm-modal-title {
           margin: 0 0 16px 0;
-          font-size: 22px;
-          font-weight: 400;
+          font-size: 20px;
+          font-weight: 470;
+          line-height: 29px;
+          font-variation-settings: "ROND" 20, "slnt" 0, "wdth" 94;
           text-align: left;
-          color: var(--color-primary, #e3e3e3);
-        }
-
-        @media (max-width: 360px) {
-          .gbr-confirm-modal-title {
-            font-size: 18px;
-            margin-bottom: 12px;
-          }
         }
 
         .gbr-confirm-modal-text {
-          margin: 0 0 24px 0;
-          font-size: 14px;
-          line-height: 1.5;
-          color: var(--color-secondary, #c4c7c5);
+          margin: 0 0 16px 0;
+          font-size: 15px;
+          line-height: 24px;
           text-align: left;
-        }
-
-        @media (max-width: 360px) {
-          .gbr-confirm-modal-text {
-            font-size: 13px;
-            margin-bottom: 20px;
-          }
         }
 
         .gbr-confirm-modal-actions {
           display: flex;
+          flex-wrap: wrap;
           justify-content: flex-end;
-          gap: 12px;
+          gap: 8px;
         }
 
         .gbr-confirm-modal-btn {
-          padding: 10px 24px;
+          height: 36px;
+          padding: 0 16px;
           border-radius: 9999px;
           font-size: 14px;
           font-weight: 500;
           cursor: pointer;
           border: none;
-          transition: background-color 0.15s, opacity 0.15s;
-        }
-
-        @media (max-width: 360px) {
-          .gbr-confirm-modal-btn {
-            padding: 8px 18px;
-            font-size: 13px;
-          }
+          background-color: var(--gbr-bg-button, #171717);
+          color: var(--gbr-color-primary, #e6e6e6);
+          font-family: inherit;
+          transition: opacity 0.15s;
         }
 
         .gbr-confirm-modal-btn:hover {
-          opacity: 0.9;
-        }
-
-        .gbr-confirm-modal-btn-cancel {
-          background-color: transparent;
-          color: var(--color-accent, #a8c7fa);
-        }
-
-        .gbr-confirm-modal-btn-cancel:hover {
-          background-color: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
-        }
-
-        .gbr-confirm-modal-btn-delete {
-          background-color: var(--color-danger, #ff605c);
-          color: var(--bg-primary, #131314);
-        }
-
-        .gbr-confirm-modal-btn-delete:hover {
-          background-color: var(--color-danger, #ff605c);
           opacity: 0.85;
         }
 
-        .gbr-confirm-modal-btn-primary {
-          background-color: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
-          color: var(--color-primary, #e3e3e3);
-        }
-
-        .gbr-confirm-modal-btn-primary:hover {
-          background-color: var(--border-primary, #444746);
+        .gbr-confirm-modal-btn-delete {
+          background-color: var(--gbr-color-danger, #ff605c);
+          color: var(--gbr-color-on-accent, #131314);
         }
       `}</style>
       <div className="gbr-modal-overlay">
@@ -168,13 +125,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <div className="gbr-confirm-modal-text">{description}</div>
           <div className="gbr-confirm-modal-actions">
             {onCancel && cancelText && (
-              <button onClick={onCancel} className="gbr-confirm-modal-btn gbr-confirm-modal-btn-cancel">
+              <button onClick={onCancel} className="gbr-confirm-modal-btn">
                 {cancelText}
               </button>
             )}
             <button
               onClick={onConfirm}
-              className={`gbr-confirm-modal-btn ${variant === "danger" ? "gbr-confirm-modal-btn-delete" : "gbr-confirm-modal-btn-primary"}`}
+              className={`gbr-confirm-modal-btn ${variant === "danger" ? "gbr-confirm-modal-btn-delete" : ""}`}
             >
               {confirmText}
             </button>

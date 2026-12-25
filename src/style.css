@@ -19,79 +19,22 @@
 
 /* style.css */
 
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+/* Colors come from utils/theme.ts and are inherited from the page */
 
 :host {
   overflow: visible !important;
-
-  /* ==========================================================================
-     GLOBAL (PRIMITIVE) DARK MODE PALETTE (Default Base)
-     ========================================================================== */
-  --bg-primary: #131314;
-  /* Main deep dark background */
-  --bg-secondary: #1e1f20;
-  /* Cards, Modals, Containers background */
-  --bg-tertiary: rgba(255, 255, 255, 0.08);
-  /* Hover states, active highlights, scrollbars */
-
-  --color-primary: #e6e6e6;
-  /* Main high-contrast text, active inputs */
-  --color-secondary: #c4c7c5;
-  /* Icons, description/secondary texts, placeholders */
-
-  --color-accent: #a8c7fa;
-  /* Primary buttons, links, active icons, accents */
-  --color-hover: #c2e7ff;
-  /* Primary button hover state */
-
-  --color-success: #34a853;
-  /* Confirmed actions, copy success */
-  --color-danger: #ff605c;
-  /* Destructive actions, delete hovers */
-
-  --border-primary: #444746;
-  /* Input and separator borders */
-  --shadow-primary: rgba(0, 0, 0, 0.6);
-  /* Backdrop overlays, dropdown shadows */
-
-  /* Icon Branding (Optional overrides) */
-  --color-star: #fbbc04;
-  --color-bookmark: #a8c7fa;
-  --color-document: #7cc0ff;
 }
 
-/* ==========================================================================
-   GLOBAL (PRIMITIVE) LIGHT MODE PALETTE (Overrides when in Light Mode)
-   ========================================================================== */
-:host-context(body:not(.dark-theme)),
-.modal-overlay:not(.dark) {
-  --bg-primary: #f6f6f6;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: rgba(0, 0, 0, 0.08);
-
-  --color-primary: #000000;
-  --color-secondary: #212121;
-
-  --color-accent: #0b57d0;
-  --color-hover: #1466d8;
-
-  --color-success: #1b642e;
-  --color-danger: #e84141;
-
-  --border-primary: #d3d4d4;
-  --shadow-primary: rgba(0, 0, 0, 0.2);
-
-  --color-star: #fbbc04;
-  --color-bookmark: #a8c7fa;
-  --color-document: #7cc0ff;
-}
-
+/* Same narrow cut of the variable font as Gemini's own text */
 *:not(.google-symbols) {
-  font-family: "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif !important;
+  font-family: "Google Sans Flex", "Google Sans", "Helvetica Neue", Roboto, Arial, sans-serif !important;
+  font-variation-settings: "ROND" 0, "slnt" 0, "wdth" 92;
 }
 
 .google-symbols {
-  font-family: 'Material Symbols Outlined', 'Google Symbols' !important;
+  font-family: 'Google Symbols' !important;
+  font-variation-settings: 'FILL' 0, 'GRAD' 0, 'ROND' 100, 'opsz' 20, 'wght' 320;
+  user-select: none;
   font-weight: normal;
   font-style: normal;
   line-height: 1;
@@ -116,6 +59,16 @@ button {
   outline: none;
   appearance: none;
   text-align: left;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gbr-color-accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--gbr-color-secondary);
+  opacity: 1;
 }
 
 input {
@@ -155,47 +108,46 @@ textarea {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 0 8px;
   height: 32px;
   border-radius: 9999px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease;
   font-size: 13px;
-  color: var(--color-primary);
-  background-color: transparent;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--gbr-color-primary);
+}
+
+.side-nav-btn:hover {
+  background-color: var(--gbr-bg-tertiary);
+}
+
+.side-nav-icon {
+  flex-shrink: 0;
+  font-size: 20px;
 }
 
 @media (max-width: 960px) {
   .side-nav-btn {
-    gap: 8px;
     padding: 0 16px;
     height: 44px;
     font-size: 17px;
+    line-height: 26px;
   }
-}
 
-.side-nav-btn:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.side-nav-icon {
-  padding: 2px;
-  font-size: 20px;
-  font-variation-settings: 'FILL' 0, 'wght' 320, 'GRAD' 0, 'opsz' 20, 'ROND' 100 !important;
-}
-
-@media (max-width: 960px) {
   .side-nav-icon {
-    padding-left: 2px;
     font-size: 24px;
+    font-variation-settings: 'FILL' 0, 'GRAD' 0, 'ROND' 100, 'opsz' 24, 'wght' 300;
+  }
 
+  /* The Angular sidebar draws its icons larger, around the same center */
+  .angular .side-nav-icon {
+    margin: -2px;
+    font-size: 28px;
+    font-variation-settings: 'FILL' 0, 'GRAD' 0, 'ROND' 100, 'opsz' 28, 'wght' 260;
   }
 }
-
-.icon-gray {
-  color: var(--color-primary);
-}
-
 
 /* Modal */
 .modal-overlay {
@@ -205,7 +157,9 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--shadow-primary);
+  padding: 16px;
+  box-sizing: border-box;
+  background-color: var(--gbr-shadow-primary);
 }
 
 .modal-clickaway {
@@ -214,23 +168,26 @@ textarea {
 }
 
 .modal-box {
-  background-color: var(--bg-secondary);
-  color: var(--color-primary);
+  background-color: var(--gbr-bg-secondary);
+  color: var(--gbr-color-primary);
   position: relative;
   width: 100%;
-  max-width: 448px;
-  border-radius: 28px;
-  box-shadow: 0 24px 38px 3px rgba(0, 0, 0, .14), 0 9px 46px 8px rgba(0, 0, 0, .12), 0 11px 15px -7px rgba(0, 0, 0, .2);
+  max-width: 560px;
+  /* Leaves room for the overlay padding, so it never outgrows a small screen */
+  max-height: min(640px, 100%);
+  border-radius: 32px;
+  box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 24px 16px 24px;
+  padding: 20px 16px 12px 24px;
 }
 
 .modal-title-container {
@@ -240,17 +197,18 @@ textarea {
 }
 
 .header-icon {
-  font-size: 32px;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .modal-title {
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 20px;
+  font-weight: 470;
+  line-height: 29px;
+  font-variation-settings: "ROND" 20, "slnt" 0, "wdth" 94;
   margin: 0;
 }
 
@@ -262,19 +220,21 @@ textarea {
   justify-content: center;
   border-radius: 50%;
   transition: background-color 0.15s;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
 }
 
 .modal-close-btn:hover {
-  background-color: var(--bg-tertiary);
-  color: var(--color-danger);
+  background-color: var(--gbr-bg-tertiary);
+  color: var(--gbr-color-danger);
 }
 
 .modal-content {
   display: flex;
   flex-direction: column;
-  max-height: 480px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 0 16px 0;
 }
 
@@ -288,17 +248,18 @@ textarea {
 }
 
 .modal-content::-webkit-scrollbar-thumb {
-  background: var(--bg-tertiary);
+  background: var(--gbr-bg-tertiary);
   border-radius: 3px;
 }
 
 /* Liste Başlığı (Örn: En son) */
 .list-header {
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 24px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 21px;
+  padding: 4px 24px;
   margin: 0;
-  color: var(--color-primary);
+  color: var(--gbr-color-secondary);
 }
 
 .item-list {
@@ -313,7 +274,7 @@ textarea {
 .list-item-container {
   display: flex;
   align-items: center;
-  padding: 12px 24px;
+  padding: 12px 16px 12px 24px;
   cursor: default;
   transition: background-color 0.15s;
 }
@@ -328,21 +289,21 @@ textarea {
 
 .list-item-icon {
   font-size: 24px;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   flex-shrink: 0;
   font-variation-settings: 'FILL' 1;
 }
 
 .list-item-icon.star {
-  color: var(--color-star);
+  color: var(--gbr-color-star);
 }
 
 .list-item-icon.bookmark {
-  color: var(--color-bookmark);
+  color: var(--gbr-color-bookmark);
 }
 
 .list-item-icon.document {
-  color: var(--color-document);
+  color: var(--gbr-color-document);
 }
 
 .list-item-text {
@@ -354,10 +315,10 @@ textarea {
 }
 
 .list-item-title {
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 24px;
   font-weight: 400;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   white-space: pre-wrap;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -375,8 +336,8 @@ textarea {
 .favorite-expand-btn {
   background: transparent;
   border: none;
-  color: var(--color-accent);
-  font-size: 12px;
+  color: var(--gbr-color-accent);
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   padding: 0;
@@ -388,8 +349,9 @@ textarea {
 }
 
 .list-item-metadata {
-  font-size: 12px;
-  color: var(--color-secondary);
+  font-size: 13px;
+  line-height: 21px;
+  color: var(--gbr-color-secondary);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -402,7 +364,7 @@ textarea {
 
 .favorite-link {
   text-decoration: none;
-  color: var(--color-accent);
+  color: var(--gbr-color-accent);
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -436,29 +398,50 @@ textarea {
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
   flex-shrink: 0;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
 }
 
 .favorite-copy-btn:hover {
-  background-color: var(--bg-tertiary);
-  color: var(--color-accent);
+  background-color: var(--gbr-bg-tertiary);
+  color: var(--gbr-color-accent);
 }
 
 .favorite-delete-btn:hover {
-  background-color: var(--bg-tertiary);
-  color: var(--color-danger);
+  background-color: var(--gbr-bg-tertiary);
+  color: var(--gbr-color-danger);
 }
 
 .favorite-copy-btn.copied {
-  color: var(--color-success);
+  color: var(--gbr-color-success);
+}
+
+/* Phones: leave the width to the text */
+@media (max-width: 480px) {
+  .list-item-main {
+    gap: 12px;
+  }
+
+  .list-item-actions {
+    gap: 0;
+    margin-left: 4px;
+  }
+
+  .list-item-metadata {
+    gap: 0 12px;
+  }
+
+  .separator {
+    display: none;
+  }
 }
 
 /* Modal Search */
 .modal-search-container {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
+  background-color: var(--gbr-bg-primary);
+  border: 1px solid var(--gbr-border-primary);
   border-radius: 20px;
   padding: 8px 16px;
   margin: 0 24px 16px 24px;
@@ -467,12 +450,12 @@ textarea {
 }
 
 .modal-search-container:focus-within {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  border-color: var(--gbr-color-accent);
+  box-shadow: 0 0 0 1px var(--gbr-color-accent);
 }
 
 .modal-search-icon {
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   display: flex;
   align-items: center;
 }
@@ -483,11 +466,7 @@ textarea {
   border: none;
   outline: none;
   font-size: 14px;
-  color: var(--color-primary);
-}
-
-.modal-search-input::placeholder {
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
 }
 
 /* Boş Durum (Empty State) */
@@ -505,20 +484,21 @@ textarea {
 .modal-icon-placeholder {
   font-size: 40px;
   margin-bottom: 8px;
-  color: var(--color-accent);
+  color: var(--gbr-color-secondary);
 }
 
 .modal-desc {
-  font-size: 14px;
-  color: var(--color-primary);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--gbr-color-primary);
   margin: 0;
 }
 
 .modal-desc-sub {
-  font-size: 12px;
-  color: var(--color-primary);
-  opacity: 0.8;
-  max-width: 280px;
+  font-size: 13px;
+  line-height: 21px;
+  color: var(--gbr-color-secondary);
+  max-width: 320px;
   margin: 0;
 }
 
@@ -527,22 +507,26 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  background-color: transparent;
-  color: var(--color-accent);
-  border: none;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
   border-radius: 9999px;
-  padding: 6px;
+  /* Matches the section title and filter button in the same row */
+  color: var(--gbr-color-secondary);
   font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
+  font-weight: 400;
+  line-height: 21px;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
-  margin-left: auto;
 }
 
 .bulk-delete-btn:hover:not(:disabled) {
-  background-color: var(--bg-tertiary);
-  color: var(--color-accent);
+  background-color: var(--gbr-bg-tertiary);
+  color: var(--gbr-color-primary);
+}
+
+.bulk-delete-btn.delete-action:hover:not(:disabled) {
+  color: var(--gbr-color-danger);
 }
 
 .bulk-delete-btn:disabled {
@@ -550,52 +534,25 @@ textarea {
   cursor: not-allowed;
 }
 
-.bulk-delete-btn.delete-action {
-  color: var(--color-accent);
-}
-
-.bulk-delete-btn.delete-action:hover:not(:disabled) {
-  background-color: var(--bg-tertiary);
-  color: var(--color-danger);
-}
-
 .bulk-delete-btn.deleting {
   animation: pulse-delete 1.5s infinite;
-}
-
-.bulk-delete-btn.cancel {
-  color: var(--color-accent);
-}
-
-.bulk-delete-btn.cancel:hover:not(:disabled) {
-  background-color: var(--bg-tertiary);
-  color: var(--color-accent);
 }
 
 @keyframes pulse-delete {
   0% {
     opacity: 1;
-    color: var(--color-danger);
+    color: var(--gbr-color-danger);
   }
 
   50% {
     opacity: 0.5;
-    color: var(--color-danger);
+    color: var(--gbr-color-danger);
   }
 
   100% {
     opacity: 1;
-    color: var(--color-danger);
+    color: var(--gbr-color-danger);
   }
-}
-
-/* Select Mode Cursor */
-body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a {
-  cursor: cell !important;
-}
-
-body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:hover {
-  background-color: rgba(26, 115, 232, 0.1) !important;
 }
 
 /* =============================================
@@ -609,9 +566,9 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 .note-textarea {
   width: 100%;
   min-height: 80px;
-  background-color: var(--bg-primary);
-  color: var(--color-primary);
-  border: 1px solid var(--border-primary);
+  background-color: var(--gbr-bg-primary);
+  color: var(--gbr-color-primary);
+  border: 1px solid var(--gbr-border-primary);
   border-radius: 12px;
   padding: 12px;
   font-size: 14px;
@@ -628,10 +585,12 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .note-save-btn {
-  background-color: var(--color-accent);
-  color: var(--bg-primary);
+  background-color: var(--gbr-color-accent);
+  color: var(--gbr-color-on-accent);
   border: none;
-  padding: 8px 16px;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 500;
@@ -640,12 +599,12 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .note-save-btn:hover:not(:disabled) {
-  background-color: var(--color-hover);
+  background-color: var(--gbr-color-hover);
 }
 
 .note-save-btn:disabled {
-  background-color: var(--bg-tertiary);
-  color: var(--color-primary);
+  background-color: var(--gbr-bg-button);
+  color: var(--gbr-color-secondary);
   cursor: not-allowed;
 }
 
@@ -662,9 +621,10 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 
 .folder-name-input {
   flex: 1;
-  background-color: var(--bg-primary);
-  color: var(--color-primary);
-  border: 1px solid var(--border-primary);
+  min-width: 0;
+  background-color: var(--gbr-bg-primary);
+  color: var(--gbr-color-primary);
+  border: 1px solid var(--gbr-border-primary);
   border-radius: 20px;
   padding: 8px 16px;
   font-size: 14px;
@@ -674,10 +634,12 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .folder-create-btn {
-  background-color: var(--color-accent);
-  color: var(--bg-primary);
+  background-color: var(--gbr-color-accent);
+  color: var(--gbr-color-on-accent);
   border: none;
-  padding: 8px 16px;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 500;
@@ -686,12 +648,12 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .folder-create-btn:hover:not(:disabled) {
-  background-color: var(--color-hover);
+  background-color: var(--gbr-color-hover);
 }
 
 .folder-create-btn:disabled {
-  background-color: var(--bg-tertiary);
-  color: var(--color-primary);
+  background-color: var(--gbr-bg-button);
+  color: var(--gbr-color-secondary);
   cursor: not-allowed;
 }
 
@@ -699,8 +661,8 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: var(--bg-secondary);
-  padding: 12px 16px;
+  background-color: var(--gbr-bg-secondary);
+  padding: 8px 16px;
   border-radius: 12px;
   cursor: pointer;
   user-select: none;
@@ -713,19 +675,22 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .folder-card-icon {
-  color: var(--color-accent);
+  color: var(--gbr-color-accent);
 }
 
 .folder-card-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  color: var(--gbr-color-primary);
 }
 
 .folder-card-delete {
+  flex-shrink: 0;
   background: transparent;
   border: none;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -736,8 +701,8 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .folder-card-delete:hover {
-  background-color: var(--bg-tertiary);
-  color: var(--color-danger);
+  background-color: var(--gbr-bg-tertiary);
+  color: var(--gbr-color-danger);
 }
 
 .folder-chats-list {
@@ -747,20 +712,20 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 
 .folder-empty-msg {
   padding: 8px 16px;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   font-size: 14px;
 }
 
 .folder-select-footer {
   display: flex;
   justify-content: flex-end;
-  margin: 0 24px;
+  margin: 8px 24px 0;
 }
 
 .folder-select-cancel {
   background: transparent;
   border: none;
-  color: var(--color-primary);
+  color: var(--gbr-color-primary);
   cursor: pointer;
   padding: 8px 16px;
   border-radius: 20px;
@@ -770,7 +735,7 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .folder-select-cancel:hover {
-  background-color: var(--bg-tertiary);
+  background-color: var(--gbr-bg-tertiary);
 }
 
 /* Bulk Delete Header Container */
@@ -793,7 +758,20 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 }
 
 .gbr-bulk-delete-icon {
-  font-size: 18px;
+  font-size: 20px;
+}
+
+@media (max-width: 960px) {
+  .bulk-delete-btn {
+    height: 36px;
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .gbr-bulk-delete-icon {
+    font-size: 24px;
+    font-variation-settings: 'FILL' 0, 'GRAD' 0, 'ROND' 100, 'opsz' 24, 'wght' 300;
+  }
 }
 
 /* =============================================
@@ -808,13 +786,6 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
   width: 100%;
 }
 
-.side-nav-collapsed-btn-wrapper {
-  position: relative;
-  display: inline-block;
-  overflow: visible !important;
-  z-index: 99999;
-}
-
 .side-nav-collapsed-btn {
   width: 32px;
   height: 32px;
@@ -822,56 +793,10 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  background-color: transparent;
-  color: var(--bg-tertiary);
+  transition: background-color 0.15s ease;
+  color: var(--gbr-color-primary);
 }
 
 .side-nav-collapsed-btn:hover {
-  background-color: var(--bg-tertiary);
-}
-
-/* Tooltip Positioning and Show/Hide logic */
-.gbr-collapsed-tooltip {
-  position: fixed;
-  transform: translateY(-50%);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.15s;
-  pointer-events: none;
-  z-index: 999999;
-}
-
-.side-nav-collapsed-btn-wrapper:hover .gbr-collapsed-tooltip {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Tooltip container overrides inside collapsed sidebar */
-.side-nav-collapsed-btn-wrapper .mat-mdc-tooltip-surface {
-  background-color: var(--color-primary);
-  color: var(--bg-primary);
-  border-radius: var(--gem-sys-shape--corner-medium, 8px);
-  padding: var(--gem-sys-spacing--s, 8px) var(--gem-sys-spacing--l, 16px);
-  font-family: "Google Sans Flex", "Google Sans", Roboto, sans-serif;
-  font-size: 12px;
-  font-weight: 300;
-  line-height: 16px;
-  letter-spacing: 0.1px;
-  position: relative;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  white-space: nowrap;
-}
-
-.side-nav-collapsed-btn-wrapper .mat-mdc-tooltip-surface::after {
-  content: "";
-  position: absolute;
-  border-style: solid;
-  border-color: transparent;
-  right: 100%;
-  left: auto;
-  top: 50%;
-  transform: translateY(-50%);
-  border-right-color: var(--color-primary);
-  border-width: var(--gem-sys-spacing--xs, 4px) var(--gem-sys-spacing--xs, 4px) var(--gem-sys-spacing--xs, 4px) 0;
+  background-color: var(--gbr-bg-tertiary);
 }

@@ -34,8 +34,8 @@ const SidebarButton: React.FC<SidebarButtonProps> = ({ icon, label, onClick }) =
   }
 
   return (
-    <button onClick={handleClick} className="side-nav-btn" title={label}>
-      <span className="google-symbols side-nav-icon icon-gray">{icon}</span>
+    <button onClick={handleClick} className="side-nav-btn">
+      <span className="google-symbols side-nav-icon" aria-hidden="true">{icon}</span>
       <span className="side-nav-text">{label}</span>
     </button>
   )

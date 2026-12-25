@@ -28,6 +28,8 @@ import "../i18n"
 import { DELETE_WAIT_MS, STORAGE_KEYS, DOM_SELECTORS } from "../constants"
 import { generateId } from "../utils/id"
 import { initLanguageSync } from "../utils/language"
+import { INLINE_CONTAINER_CSS, injectTheme } from "../utils/theme"
+import { tooltipProps } from "../utils/tooltip"
 import AlertModal from "../components/modal/AlertModal"
 import BodyPortal from "../components/modal/BodyPortal"
 import ConfirmModal from "../components/modal/ConfirmModal"
@@ -36,8 +38,9 @@ import type { ChatFolder, FolderChatItem } from "../types/folder"
 import type { LocalStorageData, SyncStorageData } from "../types/storage"
 
 export const getStyle = () => {
+  injectTheme()
   const style = document.createElement("style")
-  style.textContent = cssText
+  style.textContent = cssText + INLINE_CONTAINER_CSS
   return style
 }
 
@@ -454,8 +457,7 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
       <div className={containerClass}>
         <button
           onClick={handleStartSelect}
-          className="bulk-delete-btn"
-          title={t("bulkSelect")}>
+          className="bulk-delete-btn">
           <span className="google-symbols gbr-bulk-delete-icon">
             checklist
           </span>
@@ -484,7 +486,7 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
           onClick={handleCancelSelect}
           disabled={mode === "deleting"}
           className="bulk-delete-btn cancel"
-          title={t("cancel")}>
+          {...tooltipProps(t("cancel"))}>
           <span className="google-symbols gbr-bulk-delete-icon">
             close
           </span>
@@ -493,7 +495,7 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
           onClick={handleAddToFolderClick}
           disabled={mode === "deleting" || selectedHrefs.size === 0}
           className={`bulk-delete-btn ${mode === "deleting" ? "deleting" : ""}`}
-          title={t("addToFolder")}>
+          {...tooltipProps(t("addToFolder"))}>
           <span className="google-symbols gbr-bulk-delete-icon">
             folder
           </span>
@@ -502,7 +504,7 @@ const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
           onClick={handleDeleteClick}
           disabled={mode === "deleting" || selectedHrefs.size === 0}
           className={`bulk-delete-btn delete-action ${mode === "deleting" ? "deleting" : ""}`}
-          title={t("deleteChatsTitle")}>
+          {...tooltipProps(t("deleteChatsTitle"))}>
           <span className="google-symbols gbr-bulk-delete-icon">
             delete
           </span>

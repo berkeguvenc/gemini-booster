@@ -49,17 +49,17 @@ const searchResultStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  background: "#25252d",
+  background: "#1e1f20",
   padding: "10px",
-  borderRadius: "6px",
+  borderRadius: "10px",
   marginBottom: "8px",
-  border: "1px solid #333",
+  border: "1px solid rgba(255, 255, 255, 0.08)",
   gap: "8px"
 }
 
 const searchResultTextStyle: React.CSSProperties = {
   fontSize: "13px",
-  color: "#ccc",
+  color: "#e8eaed",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -67,12 +67,12 @@ const searchResultTextStyle: React.CSSProperties = {
 }
 
 const copyBtnStyle = (copied: boolean): React.CSSProperties => ({
-  background: copied ? "#00b894" : "#444",
+  background: copied ? "#1b642e" : "rgba(255, 255, 255, 0.08)",
   color: "#fff",
   border: "none",
-  borderRadius: "4px",
+  borderRadius: "8px",
   padding: "4px 8px",
-  fontSize: "11px",
+  fontSize: "12px",
   cursor: "pointer",
   minWidth: "60px",
   transition: "background 0.2s"

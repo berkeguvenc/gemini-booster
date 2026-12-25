@@ -49,6 +49,7 @@ function IndexPopup() {
 
   // Determine store link based on browser
   const isFirefox = typeof navigator !== "undefined" && navigator.userAgent.includes("Firefox");
+  const isAndroid = typeof navigator !== "undefined" && navigator.userAgent.includes("Android");
   const storeLink = isFirefox
     ? "https://addons.mozilla.org/en-US/firefox/addon/enhancer-for-gemini/"
     : "https://chrome.google.com/webstore/detail/enhancer-for-gemini/lmpillebceganhejnfmpjghghkeicfem";
@@ -213,7 +214,7 @@ function IndexPopup() {
 
   return (
     <>
-      <div className="popup-container">
+      <div className={`popup-container ${isAndroid ? "full-page" : ""}`}>
 
         {/* Header */}
         <div className="popup-header">
@@ -391,7 +392,7 @@ function IndexPopup() {
         {/* GPL Source Code Link */}
         <footer style={{
           textAlign: 'center',
-          padding: '12px',
+          padding: '4px',
           fontSize: '12px',
           marginTop: 'auto',
           opacity: 0.8
