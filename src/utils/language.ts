@@ -25,6 +25,18 @@ import { STORAGE_KEYS } from "../constants"
 import type { SyncStorageData } from "../types/storage"
 
 /**
+ * Language to use until the user picks one in the popup: that of the Gemini
+ * page around us or, in the popup, that of the browser.
+ */
+export function getDefaultLanguage(): "tr" | "en" {
+  const lang =
+    document.documentElement.lang ||
+    chrome.i18n?.getUILanguage() ||
+    navigator.language
+  return lang.toLowerCase().startsWith("tr") ? "tr" : "en"
+}
+
+/**
  * Initializes the i18n language from chrome.storage.sync and sets up a
  * listener for future language changes. Returns a cleanup function to
  * remove the listener.

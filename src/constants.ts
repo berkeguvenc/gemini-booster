@@ -49,16 +49,47 @@ export const DELETE_WAIT_MS = {
   DISAPPEAR_MAX: 4000
 } as const
 
-/** DOM Selectors used for scraping and interaction */
+/**
+ * DOM Selectors used for scraping and interaction.
+ *
+ * Google serves two Gemini frontends side by side, depending on the account:
+ *  - Angular: custom elements such as `gem-nav-list-item` and `thumb-up-button`
+ *  - React: sidebar in `[data-test-id="side-nav"]`, `data-testid` on message buttons
+ * Every selector has to cover both.
+ */
 export const DOM_SELECTORS = {
-  CHAT_ITEM: 'gem-nav-list-item[data-test-id="conversation"]',
-  ACTIONS_BTN: 'button[data-test-id="actions-menu-button"]',
+  // "Library" entry in the sidebar ("My stuff" in older Angular builds)
+  SIDEBAR_ANCHOR: [
+    '[data-test-id="library-side-nav-entry-button"]',
+    '[data-test-id="my-stuff-side-nav-entry-button"]',
+    // Gemini carries query params such as ?hl=tr over to its own links
+    '[data-test-id="side-nav"] div:has(> :is(a[href$="/library"], a[href*="/library?"]))'
+  ].join(", "),
+  CHATS_SECTION: 'expandable-section[data-test-id="chats-expandable-section"]',
+  // Holds the filter button, to the right of the chat list title
+  CHATS_HEADER_ACTIONS: [
+    'expandable-section[data-test-id="chats-expandable-section"] .expandable-section-header-actions',
+    '[data-test-id="side-nav"] section:has([data-test-id="conversation"]) > div:first-child > button[aria-controls] + div'
+  ].join(", "),
+  // Used as a prefix for descendant selectors, so it can't be a list
+  CHAT_ITEM: '[data-test-id="conversation"]',
+  ACTIONS_BTN: 'button[data-test-id="actions-menu-button"], [data-test-id="actions-menu-button"] button',
   ACTIONS_BTN_FALLBACK: '.mat-mdc-menu-trigger',
-  MENU_PANEL: '.mat-mdc-menu-panel',
-  MENU_ITEM: '.mat-mdc-menu-panel [role="menuitem"]',
-  DIALOG_CONTAINER: 'mat-dialog-container',
-  CONFIRM_BTN_WRAPPER: "mat-dialog-container [data-test-id='confirm-button'], .mdc-dialog [data-test-id='confirm-button']",
-  MENU_ICON: 'mat-icon, .mat-icon, .google-symbols'
+  MENU_PANEL: '.mat-mdc-menu-panel, [role="menu"]',
+  MENU_ITEM: '.mat-mdc-menu-panel [role="menuitem"], [role="menu"] [role="menuitem"]',
+  DIALOG_CONTAINER: 'mat-dialog-container, [role="dialog"]:has([data-test-id="confirm-button"])',
+  CONFIRM_BTN_WRAPPER: [
+    'mat-dialog-container [data-test-id="confirm-button"]',
+    '.mdc-dialog [data-test-id="confirm-button"]',
+    '[role="dialog"] [data-test-id="confirm-button"]',
+    // Some Angular builds have no test id; the confirm action is the dialog's initial focus target
+    'mat-dialog-container mat-dialog-actions [cdkfocusinitial]'
+  ].join(", "),
+  MENU_ICON: 'mat-icon, .mat-icon, .google-symbols',
+  THUMB_UP: 'thumb-up-button, [data-testid="response-thumbs-up-button"]',
+  PROMPT_COPY_BTN: '[data-test-id="prompt-copy-button"] button, [data-testid="user-turn-copy-button"]',
+  PROMPT_CONTAINER: '.user-query-container, [data-test-id="user-query"]',
+  PROMPT_TEXT: '.query-text, [data-testid="user-prompt-content"]'
 } as const
 
 /** Pulse animation duration (ms) for star/bookmark button feedback */

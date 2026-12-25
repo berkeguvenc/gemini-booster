@@ -29,10 +29,7 @@ interface EmptyStateProps {
 const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description }) => {
   return (
     <div className="favorites-empty">
-      <span
-        style={{ color: "var(--gem-sys-color--on-surface-variant)" }}
-        className="modal-icon-placeholder"
-      >
+      <span className="modal-icon-placeholder">
         {icon}
       </span>
       <p className="modal-desc">{title}</p>

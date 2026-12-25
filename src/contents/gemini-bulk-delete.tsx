@@ -19,7 +19,7 @@
 
 // contents/gemini-bulk-delete.tsx
 import cssText from "data-text:~style.css"
-import type { PlasmoCSConfig, PlasmoGetInlineAnchor } from "plasmo"
+import type { PlasmoCSConfig, PlasmoCSUIProps, PlasmoGetInlineAnchor } from "plasmo"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -28,15 +28,19 @@ import "../i18n"
 import { DELETE_WAIT_MS, STORAGE_KEYS, DOM_SELECTORS } from "../constants"
 import { generateId } from "../utils/id"
 import { initLanguageSync } from "../utils/language"
+import { INLINE_CONTAINER_CSS, injectTheme } from "../utils/theme"
+import { tooltipProps } from "../utils/tooltip"
 import AlertModal from "../components/modal/AlertModal"
+import BodyPortal from "../components/modal/BodyPortal"
 import ConfirmModal from "../components/modal/ConfirmModal"
 import FoldersModal from "../components/modal/FoldersModal"
 import type { ChatFolder, FolderChatItem } from "../types/folder"
 import type { LocalStorageData, SyncStorageData } from "../types/storage"
 
 export const getStyle = () => {
+  injectTheme()
   const style = document.createElement("style")
-  style.textContent = cssText
+  style.textContent = cssText + INLINE_CONTAINER_CSS
   return style
 }
 
@@ -45,8 +49,18 @@ export const config: PlasmoCSConfig = {
 }
 
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
-  const section = document.querySelector('expandable-section[data-test-id="chats-expandable-section"]')
+  // Sit next to the filter button in the header so the two don't overlap
+  const headerActions = document.querySelector(DOM_SELECTORS.CHATS_HEADER_ACTIONS)
+  if (headerActions) {
+    return { element: headerActions, insertPosition: "afterbegin" }
+  }
+
+  const section = document.querySelector(DOM_SELECTORS.CHATS_SECTION)
+
+  // Older builds have the toggle directly under the section. Otherwise the header
+  // is still rendering: wait for it, or Plasmo mounts a second copy later.
   if (section) {
+    if (!section.querySelector(":scope > .expandable-section-header")) return null
     ; (section as HTMLElement).style.position = 'relative'
     return { element: section, insertPosition: "afterbegin" }
   }
@@ -59,7 +73,10 @@ export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-const GeminiBulkDelete = () => {
+const GeminiBulkDelete = ({ anchor }: PlasmoCSUIProps) => {
+  const containerClass = `gbr-bulk-delete-header-container ${
+    anchor?.element.matches(DOM_SELECTORS.CHATS_HEADER_ACTIONS) ? "in-header" : ""
+  }`
   const [enabled, setEnabled] = useState(true)
   const [mode, setMode] = useState<"idle" | "selecting" | "deleting">("idle")
   const [selectedHrefs, setSelectedHrefs] = useState<Set<string>>(new Set())
@@ -183,12 +200,14 @@ const GeminiBulkDelete = () => {
           .replace(/Seçenekler/i, "")
           .trim()
       }
+      // Drop params such as ?hl=tr, or the same chat could be added twice
+      const path = href.split("?")[0]
       chats.push({
-        id: href,
+        id: path,
         title,
-        url: href.startsWith("http")
-          ? href
-          : `https://gemini.google.com${href}`,
+        url: path.startsWith("http")
+          ? path
+          : `https://gemini.google.com${path}`,
         addedAt: Date.now()
       })
     }
@@ -257,7 +276,8 @@ const GeminiBulkDelete = () => {
     setMode("deleting")
     setShowConfirm(false)
 
-    let resultMessage = ""
+    const total = selectedHrefs.size
+    let deletedCount = 0
 
     try {
       // CRITICAL FIX: Yield to the event loop so React can process the mode="deleting" state change.
@@ -370,6 +390,12 @@ const GeminiBulkDelete = () => {
             await wait(DELETE_WAIT_MS.POLL_INTERVAL)
             disappearWait += DELETE_WAIT_MS.POLL_INTERVAL
           }
+
+          if (document.querySelector(`a[href="${href}"]`)) {
+            console.warn(`Chat is still listed after deleting: ${href}`)
+          } else {
+            deletedCount++
+          }
           
           await wait(DELETE_WAIT_MS.POST_DELETE)
         } else {
@@ -378,14 +404,18 @@ const GeminiBulkDelete = () => {
           await wait(DELETE_WAIT_MS.RETRY_CLICK_WAIT)
         }
       }
-      resultMessage = t("chatsDeletedSuccess")
     } catch (err) {
       console.error("Error during bulk delete operation:", err)
-      resultMessage = t("deleteError")
     } finally {
       setMode("idle")
       setSelectedHrefs(new Set())
-      setAlertMessage(resultMessage)
+      setAlertMessage(
+        deletedCount === total
+          ? t("chatsDeletedSuccess")
+          : deletedCount > 0
+            ? t("chatsDeletedPartial", { deleted: deletedCount, total })
+            : t("chatsDeletedNone")
+      )
     }
   }
 
@@ -435,11 +465,10 @@ const GeminiBulkDelete = () => {
 
   if (mode === "idle") {
     return (
-      <div className="gbr-bulk-delete-header-container">
+      <div className={containerClass}>
         <button
           onClick={handleStartSelect}
-          className="bulk-delete-btn"
-          title={t("bulkSelect")}>
+          className="bulk-delete-btn">
           <span className="google-symbols gbr-bulk-delete-icon">
             checklist
           </span>
@@ -448,43 +477,48 @@ const GeminiBulkDelete = () => {
 
         {/* Alert modal — shown after delete completes */}
         {alertMessage && (
-          <AlertModal
-            title={t("info")}
-            message={alertMessage}
-            onClose={() => setAlertMessage("")}
-            closeText={t("ok")}
-          />
+          <BodyPortal>
+            <AlertModal
+              title={t("info")}
+              message={alertMessage}
+              onClose={() => setAlertMessage("")}
+              closeText={t("ok")}
+            />
+          </BodyPortal>
         )}
       </div>
     )
   }
 
   return (
-    <div className="gbr-bulk-delete-header-container">
+    <div className={containerClass}>
       <div className="gbr-bulk-delete-actions">
-        <button
-          onClick={handleCancelSelect}
-          disabled={mode === "deleting"}
-          className="bulk-delete-btn cancel"
-          title={t("cancel")}>
-          <span className="google-symbols gbr-bulk-delete-icon">
-            close
-          </span>
-        </button>
-        <button
-          onClick={handleAddToFolderClick}
-          disabled={mode === "deleting" || selectedHrefs.size === 0}
-          className={`bulk-delete-btn ${mode === "deleting" ? "deleting" : ""}`}
-          title={t("addToFolder")}>
-          <span className="google-symbols gbr-bulk-delete-icon">
-            folder
-          </span>
-        </button>
+        {mode === "selecting" && (
+          <>
+            <button
+              onClick={handleCancelSelect}
+              className="bulk-delete-btn cancel"
+              {...tooltipProps(t("cancel"))}>
+              <span className="google-symbols gbr-bulk-delete-icon">
+                close
+              </span>
+            </button>
+            <button
+              onClick={handleAddToFolderClick}
+              disabled={selectedHrefs.size === 0}
+              className="bulk-delete-btn"
+              {...tooltipProps(t("addToFolder"))}>
+              <span className="google-symbols gbr-bulk-delete-icon">
+                folder
+              </span>
+            </button>
+          </>
+        )}
         <button
           onClick={handleDeleteClick}
           disabled={mode === "deleting" || selectedHrefs.size === 0}
           className={`bulk-delete-btn delete-action ${mode === "deleting" ? "deleting" : ""}`}
-          title={t("deleteChatsTitle")}>
+          {...tooltipProps(t("deleteChatsTitle"))}>
           <span className="google-symbols gbr-bulk-delete-icon">
             delete
           </span>
@@ -498,37 +532,43 @@ const GeminiBulkDelete = () => {
 
       {/* Confirmation Modal */}
       {showConfirm && (
-        <ConfirmModal
-          title={t("deleteChatsTitle")}
-          description={t("deleteChatsDesc", { count: selectedHrefs.size })}
-          onConfirm={executeDelete}
-          onCancel={() => setShowConfirm(false)}
-          confirmText={t("yesDelete")}
-          cancelText={t("cancel")}
-        />
+        <BodyPortal>
+          <ConfirmModal
+            title={t("deleteChatsTitle")}
+            description={t("deleteChatsDesc", { count: selectedHrefs.size })}
+            onConfirm={executeDelete}
+            onCancel={() => setShowConfirm(false)}
+            confirmText={t("yesDelete")}
+            cancelText={t("cancel")}
+          />
+        </BodyPortal>
       )}
 
       {/* Alert Modal */}
       {alertMessage && (
-        <AlertModal
-          title={t("info")}
-          message={alertMessage}
-          onClose={() => setAlertMessage("")}
-          closeText={t("ok")}
-        />
+        <BodyPortal>
+          <AlertModal
+            title={t("info")}
+            message={alertMessage}
+            onClose={() => setAlertMessage("")}
+            closeText={t("ok")}
+          />
+        </BodyPortal>
       )}
 
       {/* Folder Select Modal */}
       {showFolderModal && (
-        <FoldersModal
-          mode="select"
-          folders={folders}
-          newFolderName={newFolderName}
-          onNewFolderNameChange={setNewFolderName}
-          onCreateFolder={handleCreateAndAdd}
-          onSelectFolder={addChatsToFolder}
-          onClose={() => setShowFolderModal(false)}
-        />
+        <BodyPortal>
+          <FoldersModal
+            mode="select"
+            folders={folders}
+            newFolderName={newFolderName}
+            onNewFolderNameChange={setNewFolderName}
+            onCreateFolder={handleCreateAndAdd}
+            onSelectFolder={addChatsToFolder}
+            onClose={() => setShowFolderModal(false)}
+          />
+        </BodyPortal>
       )}
     </div>
   )

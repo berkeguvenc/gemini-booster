@@ -39,11 +39,11 @@ const StatBox: React.FC<StatBoxProps> = ({ icon, value, label }) => {
 const statBoxStyle: React.CSSProperties = {
   backgroundColor: "#1e1f20",
   borderRadius: "10px",
-  padding: "8px",
+  padding: "8px 4px",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  justifyContent: "center",
+  justifyContent: "flex-start",
   border: "1px solid rgba(255, 255, 255, 0.08)",
   textAlign: "center"
 }
@@ -61,8 +61,8 @@ const statValueStyle: React.CSSProperties = {
 }
 
 const statLabelStyle: React.CSSProperties = {
-  fontSize: "10px",
-  color: "#aaa",
+  fontSize: "11px",
+  color: "#9aa0a6",
   lineHeight: "1.1",
   marginTop: "2px"
 }

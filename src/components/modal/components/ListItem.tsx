@@ -22,6 +22,7 @@ import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { EXPAND_THRESHOLD } from "../../../constants"
+import { tooltipProps } from "../../../utils/tooltip"
 import { OpenInNewIcon, CopyIcon, CheckIcon, CloseIcon } from "../../Icons"
 
 interface ListItemProps {
@@ -100,7 +101,7 @@ const ListItem: React.FC<ListItemProps> = ({
           <button
             className={`favorite-copy-btn ${isCopied ? "copied" : ""}`}
             onClick={() => onCopy(id, text)}
-            title={t("copyText")}
+            {...tooltipProps(t("copyText"))}
           >
             {isCopied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
           </button>
@@ -108,7 +109,7 @@ const ListItem: React.FC<ListItemProps> = ({
         <button
           className="favorite-delete-btn"
           onClick={() => onDelete(id)}
-          title={t("delete")}
+          {...tooltipProps(t("delete"))}
         >
           <CloseIcon size={20} />
         </button>

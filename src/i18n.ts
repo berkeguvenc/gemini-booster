@@ -20,6 +20,8 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import { getDefaultLanguage } from "./utils/language";
+
 const resources = {
   en: {
     translation: {
@@ -50,7 +52,8 @@ const resources = {
       "clearedSuccess": "All data cleared.",
       "selectChatsToDelete": "Please select chats to delete.",
       "chatsDeletedSuccess": "Selected chats successfully deleted.",
-      "deleteError": "An error occurred, operation stopped.",
+      "chatsDeletedPartial": "{{deleted}} of {{total}} chats were deleted. The rest could not be deleted, please try again.",
+      "chatsDeletedNone": "The selected chats could not be deleted. Please refresh the page and try again.",
       "bulkSelect": "Select",
       "deleting": "Deleting...",
       "deleteCount": "({{count}})",
@@ -132,7 +135,8 @@ const resources = {
       "clearedSuccess": "Tüm veriler temizlendi.",
       "selectChatsToDelete": "Lütfen silinecek sohbetleri seçin.",
       "chatsDeletedSuccess": "Seçilen sohbetler başarıyla silindi.",
-      "deleteError": "Bir hata oluştu, işlem durduruldu.",
+      "chatsDeletedPartial": "{{total}} sohbetten {{deleted}} tanesi silindi. Kalanlar silinemedi, lütfen tekrar deneyin.",
+      "chatsDeletedNone": "Seçilen sohbetler silinemedi. Lütfen sayfayı yenileyip tekrar deneyin.",
       "bulkSelect": "Seç",
       "deleting": "Siliniyor...",
       "deleteCount": "({{count}})",
@@ -191,7 +195,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: "tr", // default language, will be overridden by settings
+    lng: getDefaultLanguage(), // overridden by the saved setting, if any
     fallbackLng: "en",
     interpolation: {
       escapeValue: false

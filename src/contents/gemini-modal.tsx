@@ -27,8 +27,10 @@ import "../i18n"
 
 import { generateId } from "../utils/id"
 import { initLanguageSync } from "../utils/language"
+import { injectTheme } from "../utils/theme"
 import { getFolders, saveFolders } from "../utils/storage"
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard"
+import { useDismiss } from "../hooks/useDismiss"
 
 import type { FavoriteAnswer } from "../types/favorite"
 import type { ChatFolder } from "../types/folder"
@@ -52,6 +54,7 @@ import NotesModal from "../components/modal/NotesModal"
 import FoldersModal from "../components/modal/FoldersModal"
 
 export const getStyle = () => {
+  injectTheme()
   const style = document.createElement("style")
   style.textContent = cssText
   return style
@@ -67,7 +70,6 @@ type ModalTab = (typeof MODAL_TABS)[number]
 const GeminiModal = () => {
   const { t, i18n } = useTranslation()
   const [activeModal, setActiveModal] = useState<ModalTab | null>(null)
-  const [isDark, setIsDark] = useState(true)
   const [favorites, setFavorites] = useState<FavoriteAnswer[]>([])
   const [prompts, setPrompts] = useState<SavedPrompt[]>([])
   const [notes, setNotes] = useState<Note[]>([])
@@ -80,22 +82,14 @@ const GeminiModal = () => {
   const [searchQuery, setSearchQuery] = useState("")
   const [copiedIds, copyToClipboard] = useCopyToClipboard()
 
+  useDismiss(activeModal !== null, () => setActiveModal(null))
+
   // Reset search when the active modal changes
   useEffect(() => {
     setSearchQuery("")
   }, [activeModal])
 
   useEffect(() => {
-    // Theme observer
-    const checkTheme = () =>
-      setIsDark(document.body.classList.contains("dark-theme"))
-    checkTheme()
-    const observer = new MutationObserver(checkTheme)
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class"]
-    })
-
     // Listen for "open modal" signal from the sidebar
     const handleOpenModal = (e: Event) => {
       const customEvent = e as CustomEvent
@@ -133,7 +127,6 @@ const GeminiModal = () => {
     const cleanupLang = initLanguageSync(i18n)
 
     return () => {
-      observer.disconnect()
       window.removeEventListener("OPEN_GEMINI_MODAL", handleOpenModal)
       window.removeEventListener("FAVORITES_UPDATED", handleDataUpdated)
       window.removeEventListener("PROMPTS_UPDATED", handleDataUpdated)
@@ -245,10 +238,10 @@ const GeminiModal = () => {
   }
 
   const modalIcons: Record<ModalTab, React.ReactNode> = {
-    favorites: <StarIcon size={32} />,
-    prompts: <BookmarkIcon size={32} />,
-    notes: <DocumentIcon size={32} />,
-    folders: <FolderIcon size={32} />
+    favorites: <StarIcon size={24} />,
+    prompts: <BookmarkIcon size={24} />,
+    notes: <DocumentIcon size={24} />,
+    folders: <FolderIcon size={24} />
   }
 
   // Filtered data for search
@@ -266,7 +259,7 @@ const GeminiModal = () => {
   )
 
   return (
-    <div className={`modal-overlay ${isDark ? "dark" : ""}`}>
+    <div className="modal-overlay">
       <div
         className="modal-clickaway"
         onClick={() => setActiveModal(null)}></div>

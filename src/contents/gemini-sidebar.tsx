@@ -19,7 +19,7 @@
 
 // contents/gemini-sidebar.tsx
 import cssText from "data-text:~style.css"
-import type { PlasmoCSConfig, PlasmoGetInlineAnchorList } from "plasmo"
+import type { PlasmoCSConfig, PlasmoCSUIProps, PlasmoGetInlineAnchorList } from "plasmo"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -27,11 +27,24 @@ import "../i18n"
 
 import SidebarButton from "../components/sidebar/SidebarButton"
 import SidebarCollapsedButton from "../components/sidebar/SidebarCollapsedButton"
+import { DOM_SELECTORS } from "../constants"
 import { initLanguageSync } from "../utils/language"
+import { INLINE_CONTAINER_CSS, injectPageStyle, injectTheme } from "../utils/theme"
+
+// React sidebar: rows carry their own side margin
+const SIDEBAR_PAGE_CSS = `
+  [data-test-id="side-nav"] nav > plasmo-csui {
+    display: block;
+    margin: 0 8px;
+  }
+`
 
 export const getStyle = () => {
+  injectTheme()
+  injectPageStyle("gbr-sidebar-global-style", SIDEBAR_PAGE_CSS)
+
   const style = document.createElement("style")
-  style.textContent = cssText
+  style.textContent = cssText + INLINE_CONTAINER_CSS
   return style
 }
 
@@ -40,40 +53,22 @@ export const config: PlasmoCSConfig = {
 }
 
 export const getInlineAnchorList: PlasmoGetInlineAnchorList = async () => {
-  const elements = document.querySelectorAll('[data-test-id="my-stuff-side-nav-entry-button"]')
+  const elements = document.querySelectorAll(DOM_SELECTORS.SIDEBAR_ANCHOR)
   return Array.from(elements).map((element) => ({
     element,
     insertPosition: "afterend"
   }))
 }
 
-const GeminiSidebar = () => {
+const GeminiSidebar = ({ anchor }: PlasmoCSUIProps) => {
   const { t, i18n } = useTranslation()
   const [isCollapsed, setIsCollapsed] = useState(false)
+  const isAngular = anchor?.element.matches("gem-nav-list-item")
 
   useEffect(() => {
     const cleanup = initLanguageSync(i18n)
     return cleanup
   }, [i18n])
-
-  useEffect(() => {
-    if (document.getElementById("gbr-sidebar-global-style")) return
-    const style = document.createElement("style")
-    style.id = "gbr-sidebar-global-style"
-    style.textContent = `
-      bard-sidenav.collapsed,
-      bard-sidenav.collapsed side-navigation-content,
-      bard-sidenav.collapsed .sidenav-with-history-container,
-      bard-sidenav.collapsed .overflow-container,
-      bard-sidenav.collapsed mat-nav-list,
-      bard-sidenav.collapsed gem-nav-list-item,
-      bard-sidenav.collapsed .icon-button-badge-container,
-      bard-sidenav.collapsed plasmo-csui {
-        overflow: visible !important;
-      }
-    `
-    document.head.appendChild(style)
-  }, [])
 
   useEffect(() => {
     let observer: MutationObserver | null = null
@@ -141,7 +136,7 @@ const GeminiSidebar = () => {
   }
 
   return (
-    <div className="gemini-sidebar-container">
+    <div className={`gemini-sidebar-container ${isAngular ? "angular" : ""}`}>
       <div>
         <div className="sidebar-btn-group">
           <SidebarButton

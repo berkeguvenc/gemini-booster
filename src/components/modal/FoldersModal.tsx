@@ -17,10 +17,12 @@
  * along with gemini-booster. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { useDismiss } from "../../hooks/useDismiss"
 import type { ChatFolder } from "../../types/folder"
+import { tooltipProps } from "../../utils/tooltip"
 import EmptyState from "./components/EmptyState"
 import { FolderIcon } from "../Icons"
 import ListItem from "./components/ListItem"
@@ -64,25 +66,9 @@ const FoldersModal: React.FC<FoldersModalProps> = ({
   onClose
 }) => {
   const { t } = useTranslation()
-  const [isDark, setIsDark] = useState(true)
   const [folderToDeleteId, setFolderToDeleteId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (mode !== "select") return
-
-    const checkTheme = () =>
-      setIsDark(document.body.classList.contains("dark-theme"))
-
-    checkTheme()
-
-    const observer = new MutationObserver(checkTheme)
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class"]
-    })
-
-    return () => observer.disconnect()
-  }, [mode])
+  useDismiss(mode === "select", () => onClose?.())
 
   const foldersToList = mode === "select" ? folders : (filteredFolders || folders)
 
@@ -142,7 +128,7 @@ const FoldersModal: React.FC<FoldersModalProps> = ({
                       setFolderToDeleteId(f.id)
                     }}
                     className="folder-card-delete"
-                    title={t("delete")}>
+                    {...tooltipProps(t("delete"))}>
                     <span className="google-symbols" style={{ fontSize: "20px" }}>delete</span>
                   </button>
                 )}
@@ -195,13 +181,13 @@ const FoldersModal: React.FC<FoldersModalProps> = ({
 
   if (mode === "select") {
     return (
-      <div className={`modal-overlay ${isDark ? "dark" : ""}`} style={{ zIndex: 9999 }}>
+      <div className="modal-overlay">
         <div className="modal-clickaway" onClick={onClose}></div>
         <div className="modal-box">
           <div className="modal-header">
             <div className="modal-title-container">
               <span className="header-icon">
-                <FolderIcon size={32} />
+                <FolderIcon size={24} />
               </span>
               <h2 className="modal-title">{t("selectFolder")}</h2>
             </div>
