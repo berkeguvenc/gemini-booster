@@ -27,6 +27,7 @@ import "../i18n"
 
 import SidebarButton from "../components/sidebar/SidebarButton"
 import SidebarCollapsedButton from "../components/sidebar/SidebarCollapsedButton"
+import { DOM_SELECTORS } from "../constants"
 import { initLanguageSync } from "../utils/language"
 
 export const getStyle = () => {
@@ -40,7 +41,7 @@ export const config: PlasmoCSConfig = {
 }
 
 export const getInlineAnchorList: PlasmoGetInlineAnchorList = async () => {
-  const elements = document.querySelectorAll('[data-test-id="my-stuff-side-nav-entry-button"]')
+  const elements = document.querySelectorAll(DOM_SELECTORS.SIDEBAR_ANCHOR)
   return Array.from(elements).map((element) => ({
     element,
     insertPosition: "afterend"
@@ -70,6 +71,11 @@ const GeminiSidebar = () => {
       bard-sidenav.collapsed .icon-button-badge-container,
       bard-sidenav.collapsed plasmo-csui {
         overflow: visible !important;
+      }
+
+      /* React sidebar: rows carry their own side margin */
+      [data-test-id="side-nav"] nav > plasmo-csui {
+        margin: 0 8px;
       }
     `
     document.head.appendChild(style)

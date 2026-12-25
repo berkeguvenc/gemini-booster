@@ -21,7 +21,8 @@ import type { PlasmoCSConfig } from "plasmo";
 import { useEffect } from "react";
 
 import i18n from "../i18n";
-import { TEXT_TRUNCATE_LIMIT, PULSE_ANIMATION_MS } from "../constants";
+import { DOM_SELECTORS, TEXT_TRUNCATE_LIMIT, PULSE_ANIMATION_MS } from "../constants";
+import { getMessageIds } from "../utils/gemini-dom";
 import { initLanguageSync } from "../utils/language";
 import { getPrompts, savePrompts } from "../utils/storage";
 
@@ -70,7 +71,8 @@ function injectStyles() {
     /* Show when parent row is hovered or focused */
     .user-query-container:hover .gb-save-container,
     .luminous-actions-container:focus-within .gb-save-container,
-    .gb-save-container:focus-within {
+    .gb-save-container:focus-within,
+    [data-testid="user-turn-actions"] .gb-save-container {
       opacity: 1;
     }
 
@@ -89,6 +91,11 @@ function injectStyles() {
       cursor: pointer;
       padding: 0;
       transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    [data-testid="user-turn-actions"] .gb-save-btn {
+      width: 32px;
+      height: 32px;
     }
 
     .gb-save-btn:hover {
@@ -176,14 +183,11 @@ function injectStyles() {
 }
 
 // --- DOM EXTRACTORS ---
-const getResponseId = (el: Element) => el.getAttribute("jslog")?.match(/"(r_[a-z0-9]+)"/)?.[1];
-const getConversationId = (el: Element) => el.getAttribute("jslog")?.match(/"r_[a-z0-9]+","(c_[a-z0-9]+)"/)?.[1];
-
 const extractQueryText = (copyBtn: Element): string => {
-  const queryContainer = copyBtn.closest(".user-query-container");
+  const queryContainer = copyBtn.closest(DOM_SELECTORS.PROMPT_CONTAINER);
   if (!queryContainer) return "";
 
-  const queryTextEl = queryContainer.querySelector(".query-text");
+  const queryTextEl = queryContainer.querySelector(DOM_SELECTORS.PROMPT_TEXT);
   if (!queryTextEl) return "";
 
   // Clone to cleanly remove visually hidden angular elements without affecting the real DOM
@@ -228,16 +232,15 @@ async function toggleSaveState(btn: HTMLButtonElement, promptId: string, convers
 
 // --- INJECTION ---
 function mountButtonTo(copyBtn: Element, savedIds: Set<string>) {
-  const promptId = getResponseId(copyBtn);
+  const { responseId: promptId, conversationId = "" } = getMessageIds(copyBtn);
   if (!promptId || copyBtn.hasAttribute("data-gb-mounted")) return;
 
-  const iconButtonSibling = copyBtn.closest("gem-icon-button");
-  if (!iconButtonSibling) return;
+  // Angular wraps the button in <gem-icon-button>, React doesn't
+  const iconButtonSibling = copyBtn.closest("gem-icon-button") ?? copyBtn;
 
   // Mark immediately to prevent race conditions during async operations
   copyBtn.setAttribute("data-gb-mounted", "true");
 
-  const conversationId = getConversationId(copyBtn) || "";
   const isSaved = savedIds.has(promptId);
   const label = isSaved ? i18n.t("removePrompt") : i18n.t("savePrompt");
 
@@ -269,7 +272,8 @@ function initObserver() {
     isProcessing = true;
 
     try {
-      const copyBtns = Array.from(document.querySelectorAll('[data-test-id="prompt-copy-button"] button:not([data-gb-mounted])'));
+      const copyBtns = Array.from(document.querySelectorAll(DOM_SELECTORS.PROMPT_COPY_BTN))
+        .filter(btn => !btn.hasAttribute("data-gb-mounted"));
       if (copyBtns.length === 0) return;
 
       const prompts = await getPrompts();

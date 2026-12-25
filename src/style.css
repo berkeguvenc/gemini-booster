@@ -782,6 +782,11 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
   z-index: 10;
 }
 
+/* Inside Gemini's own header row, flow next to its buttons */
+.gbr-bulk-delete-header-container.in-header {
+  position: static;
+}
+
 .gbr-bulk-delete-actions {
   display: flex;
   gap: 4px;
@@ -828,9 +833,7 @@ body.gemini-bulk-select-mode gem-nav-list-item[data-test-id="conversation"] a:ho
 
 /* Tooltip Positioning and Show/Hide logic */
 .gbr-collapsed-tooltip {
-  position: absolute;
-  left: calc(100% + 8px);
-  top: 50%;
+  position: fixed;
   transform: translateY(-50%);
   opacity: 0;
   visibility: hidden;

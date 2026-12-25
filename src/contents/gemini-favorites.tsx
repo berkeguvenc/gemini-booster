@@ -21,7 +21,8 @@ import type { PlasmoCSConfig } from "plasmo";
 import { useEffect } from "react";
 
 import i18n from "../i18n";
-import { TEXT_TRUNCATE_LIMIT, PULSE_ANIMATION_MS } from "../constants";
+import { DOM_SELECTORS, TEXT_TRUNCATE_LIMIT, PULSE_ANIMATION_MS } from "../constants";
+import { getMessageIds } from "../utils/gemini-dom";
 import { initLanguageSync } from "../utils/language";
 import { getFavorites, saveFavorites } from "../utils/storage";
 
@@ -167,18 +168,10 @@ function injectStyles() {
 }
 
 // --- DOM EXTRACTORS ---
-const getResponseId = (el: Element) => {
-  const btn = el.querySelector("button[jslog]");
-  return btn?.getAttribute("jslog")?.match(/"(r_[a-z0-9]+)"/)?.[1];
-};
-
-const getConversationId = (el: Element) => {
-  const btn = el.querySelector("button[jslog]");
-  return btn?.getAttribute("jslog")?.match(/"r_[a-z0-9]+","(c_[a-z0-9]+)"/)?.[1];
-};
-
 const extractResponseText = (responseId: string): string => {
-  const contentEl = document.getElementById(`message-content-id-${responseId}`);
+  const contentEl =
+    document.getElementById(`message-content-id-${responseId}`) ??
+    document.querySelector<HTMLElement>(`[data-model-response-turn-id="${responseId}"]`);
   if (!contentEl) return "";
   const rawText = contentEl.innerText?.trim() || "";
   return rawText.length > TEXT_TRUNCATE_LIMIT ? rawText.slice(0, TEXT_TRUNCATE_LIMIT) + "..." : rawText;
@@ -218,16 +211,14 @@ async function toggleFavoriteState(btn: HTMLButtonElement, responseId: string, c
 
 // --- INJECTION ---
 function mountButtonTo(thumbUpBtn: Element, favoritedIds: Set<string>) {
-  const responseId = getResponseId(thumbUpBtn);
+  const { responseId, conversationId = "" } = getMessageIds(
+    thumbUpBtn.matches("button") ? thumbUpBtn : thumbUpBtn.querySelector("button[jslog]")
+  );
   if (!responseId || thumbUpBtn.hasAttribute("data-gb-mounted")) return;
-
-  const containerWrapper = thumbUpBtn.closest(".buttons-container-v2");
-  if (!containerWrapper) return;
 
   // Mark immediately to prevent race conditions during async operations
   thumbUpBtn.setAttribute("data-gb-mounted", "true");
 
-  const conversationId = getConversationId(thumbUpBtn) || "";
   const isFavorited = favoritedIds.has(responseId);
   const label = isFavorited ? i18n.t("removeFromFavorites") : i18n.t("addToFavorites");
 
@@ -256,7 +247,8 @@ function initObserver() {
 
     try {
       // Find thumb-up buttons that haven't been processed
-      const thumbUpBtns = Array.from(document.querySelectorAll("thumb-up-button:not([data-gb-mounted])"));
+      const thumbUpBtns = Array.from(document.querySelectorAll(DOM_SELECTORS.THUMB_UP))
+        .filter(btn => !btn.hasAttribute("data-gb-mounted"));
       if (thumbUpBtns.length === 0) return;
 
       const favorites = await getFavorites();

@@ -228,7 +228,7 @@ function IndexPopup() {
               <option value="en">EN</option>
               <option value="tr">TR</option>
             </select>
-            <span className="popup-version-badge">v1.2</span>
+            <span className="popup-version-badge">v1.3</span>
           </div>
         </div>
 
